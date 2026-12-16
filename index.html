@@ -228,7 +228,7 @@ input,select,textarea{font-size:16px}
       +'<div class="two"><label>Data<input name="data" type="date" required></label><label>Horário<input name="hora" type="time" required></label></div>'
       +'<label>Como prefere receber?<select name="recebimento"><option>Retirada pessoal</option><option>Uber/99 contratado por mim</option><option>Motoboy (dias de pico, R$ 4,00/km)</option></select></label>'
       +'<label>Endereço (se for entrega)<input name="endereco" autocomplete="street-address" placeholder="Rua, número, bairro"></label>'
-      +'<label>Observações<textarea name="obs" rows="2" placeholder="Alergias, sem glúten, sem lactose…"></textarea></label>'
+      +'<label>Observações<textarea name="obs" rows="2" placeholder="Quer tirar algum ingrediente? Ex.: sem cebola, sem passas, sem maçã verde… Alergias?"></textarea></label>'
       +'</form>'
       +'<button class="add" id="closeCart">Continuar escolhendo</button> <a class="btn" id="sendCart" target="_blank" rel="noopener">Finalizar no WhatsApp</a>';
     box.querySelectorAll('.qty button').forEach(b=>b.onclick=()=>{const n=b.dataset.n;cart[n].q+=b.dataset.a==='+'?1:-1;if(cart[n].q<=0)delete cart[n];save();render();});
