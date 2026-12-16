@@ -212,6 +212,11 @@ nav.cats a{white-space:nowrap;text-decoration:none;color:var(--brown);background
       $('#sendCart').href='https://wa.me/5511977921704?text='+encodeURIComponent(msg);
     };
     form.addEventListener('input',montar);montar();
+    $('#sendCart').addEventListener('click',()=>{
+      const d=new FormData(form);
+      fetch('https://aaeufxezlizqqlymvdrn.supabase.co/rest/v1/pedidos',{method:'POST',headers:{'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhZXVmeGV6bGl6cXFseW12ZHJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODE3MjEsImV4cCI6MjExMjk1NzcyMX0.NSejfiZV2Nk0h7TaIzJFiGvov2oxNtKbqroCWXHk5Wk','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhZXVmeGV6bGl6cXFseW12ZHJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODE3MjEsImV4cCI6MjExMjk1NzcyMX0.NSejfiZV2Nk0h7TaIzJFiGvov2oxNtKbqroCWXHk5Wk','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({cliente_nome:d.get('nome')||'Cliente',itens:Object.entries(cart).map(([nome,i])=>({nome,q:i.q,preco:i.p})),total:total(),reserva:+(total()*0.2).toFixed(2),data_entrega:d.get('data')||null,horario:d.get('hora')||'',recebimento:d.get('recebimento'),endereco:d.get('endereco')||'',observacoes:d.get('obs')||'',origem:'cardapio-online'}),keepalive:true}).catch(()=>{});
+    });
+
   }
   btn.onclick=()=>{render();modal.style.display='flex';};
   modal.onclick=e=>{if(e.target===modal)modal.style.display='none';};
