@@ -234,4 +234,29 @@ input,select,textarea{font-size:16px}
 })();
 </script>
 
+
+<style id="acessibilidade-css">
+#a11y{position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;gap:6px;background:#fff;border:2px solid #b03a5b;border-radius:999px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#a11y button{min-width:48px;min-height:48px;border-radius:999px;border:1px solid #e8c9b4;background:#fff8f3;color:#4a2410;font-weight:800;cursor:pointer}
+body.a11y-contraste{filter:contrast(1.25)}
+body.a11y-daltonismo{--pink:#0072B2;--brown:#332288;--success:#E69F00}
+body.a11y-daltonismo a,body.a11y-daltonismo button{text-decoration-thickness:2px}
+</style>
+<div id="a11y" role="group" aria-label="Acessibilidade">
+<button id="a11y-menos" aria-label="Diminuir fonte">A−</button>
+<button id="a11y-mais" aria-label="Aumentar fonte">A+</button>
+<button id="a11y-contraste-btn" aria-label="Alto contraste" aria-pressed="false">◐</button>
+<button id="a11y-cor-btn" aria-label="Cores para daltonismo" aria-pressed="false">👁</button>
+</div>
+<script>
+(function(){let f=+(localStorage.getItem('a11yFonte')||100);
+const aplicar=()=>{document.documentElement.style.fontSize=f+'%';localStorage.setItem('a11yFonte',f);};
+document.getElementById('a11y-mais').onclick=()=>{f=Math.min(160,f+10);aplicar();};
+document.getElementById('a11y-menos').onclick=()=>{f=Math.max(90,f-10);aplicar();};
+const tog=(id,cls,key)=>{const b=document.getElementById(id);const on=localStorage.getItem(key)==='1';document.body.classList.toggle(cls,on);b.setAttribute('aria-pressed',on);
+b.onclick=()=>{const now=document.body.classList.toggle(cls);b.setAttribute('aria-pressed',now);localStorage.setItem(key,now?'1':'0');};};
+tog('a11y-contraste-btn','a11y-contraste','a11yContraste');
+tog('a11y-cor-btn','a11y-daltonismo','a11yDaltonismo');
+aplicar();})();
+</script>
 </body></html>
