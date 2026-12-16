@@ -184,7 +184,9 @@ input,select,textarea{font-size:16px}
     return out;
   }
   let cart=JSON.parse(localStorage.getItem('larCart2')||'{}');
+  function montarVariantes(){
   items.forEach(el=>{
+    const old=el.querySelector('.variant');if(old)old.remove();
     const name=(el.querySelector('h3,h4')||{}).textContent?.trim()||'';
     const vars=variantes(el);if(!name||!vars.length)return;
     const wrap=document.createElement('div');wrap.className='variant';
@@ -200,12 +202,14 @@ input,select,textarea{font-size:16px}
       if(vars[0].kg){const k=parseFloat(wrap._sel.value);chave=name+' — '+k.toLocaleString('pt-BR')+' kg';preco=k*vars[0].preco;}
       else if(vars.length>1){const v=vars[+wrap._sel.value];chave=name+' ('+v.rotulo+')';preco=v.preco;}
       else{chave=name;preco=vars[0].preco;}
-      cart[chave]=cart[chave]||{q:0,p:preco};cart[chave].q+=qtd;save();
+      cart[chave]=cart[chave]||{q:0,p:preco};cart[chave].p=preco;cart[chave].q+=qtd;save();
       b.textContent='✓ Adicionado';setTimeout(()=>b.textContent='+ Adicionar',1200);
     };
     wrap.appendChild(b);
     (el.querySelector('.card-body')||el.querySelector('.row-right')||el).appendChild(wrap);
   });
+  }
+  montarVariantes();
   const btn=document.createElement('button');btn.id='cartBtn';document.body.appendChild(btn);
   const modal=document.createElement('div');modal.id='cartModal';modal.innerHTML='<div id="cartBox" role="dialog" aria-label="Seu pedido"></div>';document.body.appendChild(modal);
   const total=()=>Object.values(cart).reduce((s,i)=>s+i.q*i.p,0);
@@ -250,6 +254,35 @@ input,select,textarea{font-size:16px}
   btn.onclick=()=>{render();modal.style.display='flex';};
   modal.onclick=e=>{if(e.target===modal)modal.style.display='none';};
   renderBtn();
+  // Precos ao vivo do painel (Supabase); se falhar, mantem os precos da pagina
+  (function(){
+    var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhZXVmeGV6bGl6cXFseW12ZHJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODE3MjEsImV4cCI6MjExMjk1NzcyMX0.NSejfiZV2Nk0h7TaIzJFiGvov2oxNtKbqroCWXHk5Wk';
+    fetch('https://aaeufxezlizqqlymvdrn.supabase.co/rest/v1/produtos?select=nome,preco_texto,ativo', {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(rows){
+        if(!Array.isArray(rows)||!rows.length) return;
+        var mapa={};
+        rows.forEach(function(row){ if(row&&row.nome&&row.preco_texto&&row.ativo!==false) mapa[norm(row.nome)]=String(row.preco_texto).trim(); });
+        var mudou=false;
+        items.forEach(function(el){
+          var h=el.querySelector('h3,h4'); var st=el.querySelector('strong');
+          if(!h||!st) return;
+          var nome=h.textContent.trim(); var novo=mapa[norm(nome)];
+          if(!novo) return;
+          var antigo=st.textContent.trim();
+          if(antigo!==novo){ st.textContent=novo; mudou=true; }
+          el.querySelectorAll('a[href*="wa.me"]').forEach(function(a){
+            try{
+              var dec=decodeURIComponent(a.href);
+              if(dec.indexOf('('+antigo+')')>-1) a.href=encodeURI(dec.replace('('+antigo+')','('+novo+')'));
+            }catch(e){}
+          });
+          el.dataset.nome=norm(nome+' '+(el.textContent||''));
+        });
+        if(mudou) montarVariantes();
+      })
+      .catch(function(){ /* fallback silencioso */ });
+  })();
 })();
 </script>
 
